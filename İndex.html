@@ -3,67 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>214 Shop - Elanlar</title>
+    <title>214 SHOP - Azərbaycanın Ən Sürətli Maşın Bazarı</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
     <style>
-        body { font-family: sans-serif; background: #f0f2f5; padding: 10px; margin: 0; }
-        .container { max-width: 450px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        h2 { text-align: center; color: #28a745; margin-bottom: 20px; }
-        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        button { width: 100%; padding: 14px; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        .card { background: #fff; border: 1px solid #eee; padding: 15px; margin-top: 15px; border-radius: 10px; border-left: 5px solid #28a745; }
-        .price { color: #28a745; font-weight: bold; font-size: 1.2em; }
-        .wa { display: inline-block; margin-top: 10px; color: #25d366; text-decoration: none; font-weight: bold; border: 1px solid #25d366; padding: 5px 10px; border-radius: 5px; }
+        :root { --primary: #28a745; --dark: #1a1a1a; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; padding: 10px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .main-title { text-align: center; color: var(--dark); font-size: 28px; font-weight: 800; margin-bottom: 5px; }
+        .sub-title { text-align: center; color: var(--primary); margin-bottom: 25px; font-size: 14px; letter-spacing: 1px; }
+        input { width: 100%; padding: 14px; margin: 8px 0; border: 2px solid #eee; border-radius: 10px; font-size: 16px; transition: 0.3s; }
+        input:focus { border-color: var(--primary); outline: none; }
+        button { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 15px; box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3); }
+        .card { background: white; border-radius: 15px; padding: 15px; margin-top: 20px; border: 1px solid #eee; position: relative; }
+        .card img { width: 100%; border-radius: 10px; margin-bottom: 10px; display: none; }
+        .card.has-img img { display: block; }
+        .price { background: var(--primary); color: white; padding: 5px 12px; border-radius: 8px; font-weight: bold; display: inline-block; margin: 10px 0; }
+        .wa-btn { display: block; text-align: center; background: #25d366; color: white; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: bold; margin-top: 10px; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>214 SHOP - YENİ ELAN</h2>
-    <input type="text" id="marka" placeholder="Marka və Model">
-    <input type="number" id="il" placeholder="İl">
+    <div class="main-title">214 SHOP</div>
+    <div class="sub-title">MAŞIN BAZARI - ONLAYN ELANLAR</div>
+    
+    <input type="text" id="marka" placeholder="Marka və Model (Məs: Mercedes E240)">
+    <input type="number" id="il" placeholder="Buraxılış ili">
     <input type="text" id="qiymet" placeholder="Qiymət (AZN)">
-    <input type="text" id="tel" placeholder="WhatsApp (Məs: 0501234567)">
-    <button onclick="paylas()">DƏRHAL PAYLAŞ</button>
+    <input type="text" id="tel" placeholder="WhatsApp nömrəniz (Məs: 050XXXXXXX)">
+    <input type="text" id="img" placeholder="Şəkil linki (Mütləq deyil)">
+    
+    <button onclick="elanVer()">ELANI İNDİ PAYLAŞ</button>
 
-    <h3 style="margin-top:30px; border-bottom: 2px solid #eee;">CANLI ELANLAR</h3>
+    <h3 style="margin-top:40px; border-bottom: 3px solid var(--primary); padding-bottom: 10px;">AKTUAL ELANLAR</h3>
     <div id="list">Yüklənir...</div>
 </div>
 
 <script>
-    // Sənin üçün müvəqqəti baza qurdum
-    const conf = { databaseURL: "https://vusi-test-default-rtdb.firebaseio.com/" };
-    firebase.initializeApp(conf);
+    const firebaseConfig = { databaseURL: "https://vusi-test-default-rtdb.firebaseio.com/" };
+    firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    function paylas() {
+    function elanVer() {
         const marka = document.getElementById('marka').value;
+        const il = document.getElementById('il').value;
         const qiymet = document.getElementById('qiymet').value;
         const tel = document.getElementById('tel').value;
-        const il = document.getElementById('il').value;
+        const img = document.getElementById('img').value;
 
-        if(!marka || !qiymet || !tel) return alert("Xanaları doldurun!");
+        if(!marka || !qiymet || !tel) { alert("Zəhmət olmasa vacib xanaları doldurun!"); return; }
 
-        db.ref('elanlar').push({ marka, qiymet, tel, il });
+        db.ref('elanlar').push({ marka, il, qiymet, tel, img });
         document.querySelectorAll('input').forEach(i => i.value = "");
+        alert("Elanınız uğurla paylaşıldı!");
     }
 
-    db.ref('elanlar').on('value', s => {
+    db.ref('elanlar').on('value', (snap) => {
         const list = document.getElementById('list');
         list.innerHTML = '';
-        const data = s.val();
+        const data = snap.val();
         if(data) {
-            Object.values(data).reverse().forEach(e => {
+            Object.values(data).reverse().forEach(elan => {
+                const imgClass = elan.img ? 'has-img' : '';
                 list.innerHTML += `
-                    <div class="card">
-                        <b>${e.marka}</b> (${e.il})<br>
-                        <span class="price">${e.qiymet} AZN</span><br>
-                        <a href="https://wa.me/${e.tel}" class="wa">WhatsApp-a yaz</a>
-                    </div>`;
-            });
-        } else { list.innerHTML = "Hələ elan yoxdur."; }
+                    <div class="card ${imgClass}">
+                        ${elan.img ? `<img src="${elan.img}" alt="Avto">` : ''}
+                        <strong style="font-size:18px;">${elan.marka}</strong> <span style="color:#666;">(${elan.il})</span><br>
+                        <div class="price">${elan.qiymet} AZN</div>
+                        <a href="https://wa.me/${elan.tel}" class="wa-btn">WhatsApp İlə Əlaqə</a>
+                    </div>`;});
+        } else { list.innerHTML = "Hələ ki elan yoxdur. İlk elanı sən yerləşdir!"; }
     });
 </script>
+
 </body>
 </html>
